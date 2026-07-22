@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Retrospective — O2 / Blau × Delivery Team</title>
+<style>
+  :root {
+    --o2-blue: #0019A5;
+    --o2-light: #E8EEFF;
+    --start: #00875A;
+    --start-bg: #E3FCEF;
+    --stop: #DE350B;
+    --stop-bg: #FFEBE6;
+    --continue: #0065FF;
+    --continue-bg: #DEEBFF;
+    --agree: #6554C0;
+    --agree-bg: #EAE6FF;
+    --text: #172B4D;
+    --muted: #5E6C84;
+    --border: #DFE1E6;
+    --surface: #F4F5F7;
+    --white: #FFFFFF;
+    --radius: 10px;
+    --shadow: 0 2px 8px rgba(23,43,77,0.10);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--surface);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    background: var(--o2-blue);
+    color: white;
+    padding: 32px 40px 28px;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::after {
+    content: '';
+    position: absolute;
+    right: -60px; top: -60px;
+    width: 280px; height: 280px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 50%;
+  }
+  .header-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    opacity: 0.7;
+    margin-bottom: 8px;
+  }
+  .header h1 {
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: 6px;
+  }
+  .header-sub {
+    font-size: 14px;
+    opacity: 0.75;
+    margin-bottom: 24px;
+  }
+
+  /* ── AGENDA PILLS ── */
+  .agenda {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 4px;
+  }
+  .agenda-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 20px;
+    padding: 6px 14px;
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .agenda-item .time {
+    background: rgba(255,255,255,0.2);
+    border-radius: 10px;
+    padding: 2px 7px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  /* ── NAV TABS ── */
+  .nav {
+    background: white;
+    border-bottom: 2px solid var(--border);
+    padding: 0 40px;
+    display: flex;
+    gap: 0;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .nav-tab {
+    padding: 14px 20px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    margin-bottom: -2px;
+    transition: all 0.15s;
+    white-space: nowrap;
+    user-select: none;
+  }
+  .nav-tab:hover { color: var(--o2-blue); }
+  .nav-tab.active { color: var(--o2-blue); border-bottom-color: var(--o2-blue); }
+
+  /* ── SECTIONS ── */
+  .section { display: none; padding: 36px 40px 60px; max-width: 1100px; margin: 0 auto; }
+  .section.visible { display: block; }
+
+  .section-title {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 6px;
+    color: var(--text);
+  }
+  .section-desc {
+    font-size: 14px;
+    color: var(--muted);
+    margin-bottom: 28px;
+    max-width: 680px;
+    line-height: 1.6;
+  }
+
+  /* ── PAIN POINT BANNER ── */
+  .pain-banner {
+    background: #FFFBEB;
+    border: 1.5px solid #F59E0B;
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    margin-bottom: 28px;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+  .pain-icon { font-size: 20px; flex-shrink: 0; margin-top: 1px; }
+  .pain-banner h3 { font-size: 14px; font-weight: 700; margin-bottom: 4px; color: #92400E; }
+  .pain-banner p { font-size: 13px; color: #78350F; line-height: 1.5; }
+
+  /* ── IDEA CARDS GRID ── */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+  }
+
+  .card {
+    background: white;
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    box-shadow: var(--shadow);
+    border-left: 4px solid transparent;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .card:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(23,43,77,0.13); }
+
+  .card-tag {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 4px;
+    margin-bottom: 10px;
+  }
+  .card h3 { font-size: 14px; font-weight: 700; margin-bottom: 6px; line-height: 1.4; }
+  .card p  { font-size: 13px; color: var(--muted); line-height: 1.55; }
+
+  /* tag colours */
+  .tag-process  { background: #E0F2F1; color: #00695C; }
+  .tag-comms    { background: #FFF3E0; color: #E65100; }
+  .tag-governance { background: #EDE7F6; color: #4527A0; }
+  .tag-visibility { background: #E3F2FD; color: #0D47A1; }
+
+  /* ── START / STOP / CONTINUE ── */
+  .ssc-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 20px;
+  }
+  @media (max-width: 780px) { .ssc-grid { grid-template-columns: 1fr; } }
+
+  .ssc-col { border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); }
+  .ssc-header {
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: white;
+    font-weight: 700;
+    font-size: 16px;
+  }
+  .ssc-header .emoji { font-size: 20px; }
+  .ssc-start  .ssc-header { background: var(--start); }
+  .ssc-stop   .ssc-header { background: var(--stop); }
+  .ssc-cont   .ssc-header { background: var(--continue); }
+
+  .ssc-body { background: white; }
+  .ssc-item {
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .ssc-item:last-child { border-bottom: none; }
+  .ssc-item strong { display: block; font-weight: 600; margin-bottom: 3px; color: var(--text); }
+  .ssc-item span { color: var(--muted); }
+
+  /* ── WORKING AGREEMENT ── */
+  .wa-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 16px;
+  }
+  .wa-card {
+    background: white;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 20px;
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    border-top: 4px solid var(--agree);
+  }
+  .wa-num {
+    background: var(--agree-bg);
+    color: var(--agree);
+    font-weight: 800;
+    font-size: 18px;
+    width: 36px; height: 36px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .wa-card h3 { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+  .wa-card p  { font-size: 13px; color: var(--muted); line-height: 1.5; }
+
+  /* ── FACILITATOR NOTES ── */
+  .note-box {
+    background: var(--o2-light);
+    border: 1px solid #B3C0FF;
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    margin-top: 28px;
+    font-size: 13px;
+    line-height: 1.6;
+    color: #1A237E;
+  }
+  .note-box strong { display: block; margin-bottom: 6px; font-size: 12px; letter-spacing: 0.8px; text-transform: uppercase; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-label">Retrospective · July 2026</div>
+  <h1>O2 / Blau × Delivery Team</h1>
+  <div class="header-sub">Improve how we work together to deliver against milestones more effectively</div>
+  <div class="agenda">
+    <div class="agenda-item"><span class="time">10 min</span> Silent Brainstorming</div>
+    <div class="agenda-item"><span class="time">5 min</span> Group into Themes</div>
+    <div class="agenda-item"><span class="time">25 min</span> Start / Stop / Continue</div>
+    <div class="agenda-item"><span class="time">15 min</span> Team Working Agreement</div>
+  </div>
+</div>
+
+<!-- NAV -->
+<div class="nav">
+  <div class="nav-tab active" data-section="brainstorm">💡 Brainstorming</div>
+  <div class="nav-tab" data-section="ssc">🔄 Start / Stop / Continue</div>
+  <div class="nav-tab" data-section="agreement">🤝 Working Agreement</div>
+</div>
+
+<!-- ═══════════════ SECTION 1: BRAINSTORMING ═══════════════ -->
+<div id="brainstorm" class="section visible">
+  <div class="section-title">Silent Brainstorming — Ideas for the Day-to-Day</div>
+  <div class="section-desc">These are the ideas the team brings to the table. Use these as input for the Start / Stop / Continue exercise. Each person can add stickies in silence before we group and discuss.</div>
+
+  <div class="pain-banner">
+    <div class="pain-icon">⚠️</div>
+    <div>
+      <h3>Root problems we are addressing today</h3>
+      <p><strong>1. Zombie projects:</strong> Jira tasks are opened by the business but then go unanswered — no PRD validation, no replies to questions, no follow-up. The team invests time on work that silently dies, and we often don't know the true priorities of the business.<br/>
+      <strong>2. Unresolved external dependencies:</strong> Some projects cannot start development because they depend on other teams — both external teams and the business itself — and we often don't know the right channel to raise those questions or how to get them addressed. Nobody is driving those blockers to resolution.</p>
+    </div>
+  </div>
+
+  <div class="cards-grid">
+
+    <div class="card" style="border-left-color:#F59E0B;">
+      <span class="card-tag tag-process">Process</span>
+      <h3>Project roadmap confirmation</h3>
+      <p>Before a task enters the sprint (called "Kanban scope before freeze"), the business owner explicitly confirms the project is still a live priority. Without that confirmation, the task remains in the sprint called "Backlog" and is not actioned.</p>
+    </div>
+
+    <div class="card" style="border-left-color:#F59E0B;">
+      <span class="card-tag tag-process">Process</span>
+      <h3>PRD/Jira sign-off</h3>
+      <p>Design and development do not start until the PRD — or the Jira task itself when no PRD is required — has a formal "Approved" comment from the business owner via Jira. Informal verbal approvals do not count.</p>
+    </div>
+
+    <div class="card" style="border-left-color:#3B82F6;">
+      <span class="card-tag tag-comms">Communication</span>
+      <h3>Scope change protocol</h3>
+      <p>Requirements changes identified after PRD/Jira approval — or raised during demo meetings — require a new Jira task to be created.</p>
+    </div>
+
+    <div class="card" style="border-left-color:#3B82F6;">
+      <span class="card-tag tag-comms">Communication</span>
+      <h3>Feedback SLA</h3>
+      <p>Business stakeholders commit to answering open questions within 3 business days. After that deadline, the task is flagged with the Jira label <strong>dependency</strong>.</p>
+    </div>
+
+    <div class="card" style="border-left-color:#3B82F6;">
+      <span class="card-tag tag-comms">Communication</span>
+      <h3>Structured kick-off checklist</h3>
+      <p>Every new Jira request must include: business owner, business priority, and target date across all environments where the task must be published.</p>
+    </div>
+
+    <div class="card" style="border-left-color:#3B82F6;">
+      <span class="card-tag tag-comms">Communication</span>
+      <h3>Weekly product review meeting</h3>
+      <p>One meeting per week is held to review open product questions. If there is no agenda it may be cancelled — but all participants are asked to list their discussion points in advance so everyone comes prepared. Ad hoc meetings can be called for specific projects when needed.</p>
+    </div>
+
+    <div class="card" style="border-left-color:#10B981;">
+      <span class="card-tag tag-visibility">Visibility</span>
+      <h3>Blocked escalation protocol</h3>
+      <p>When a dependency is unresolved for more than one week, there should be an escalation path — a named person on the business side who owns driving it to resolution.</p>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- ═══════════════ SECTION 2: START / STOP / CONTINUE ═══════════════ -->
+<div id="ssc" class="section">
+  <div class="section-title">Start / Stop / Continue</div>
+  <div class="section-desc">Synthesised from the brainstorming ideas, grouped by what the team should adopt, drop, or keep. Use these as conversation starters — challenge, amend, and vote on each item together.</div>
+
+  <div class="ssc-grid">
+
+    <!-- START -->
+    <div class="ssc-col ssc-start">
+      <div class="ssc-header"><span class="emoji">🟢</span> Start</div>
+      <div class="ssc-body">
+        <div class="ssc-item">
+          <strong>Project activation confirmation</strong>
+          <span>Business owner explicitly confirms priority before a task enters the sprint.</span>
+        </div>
+        <div class="ssc-item">
+          <strong>PRD sign-off gate</strong>
+          <span>No design or development begins without a written, formal PRD approval.</span>
+        </div>
+        <div class="ssc-item">
+          <strong>Structured kick-off checklist</strong>
+          <span>Every new request must arrive with owner, priority, target date, and dependencies listed.</span>
+        </div>
+        <div class="ssc-item">
+          <strong>Parking lot policy</strong>
+          <span>Projects inactive for 4 weeks move to On Hold, with notification before archiving.</span>
+        </div>
+        <div class="ssc-item">
+          <strong>Dependency blocker register</strong>
+          <span>A shared board tracking inter-team blockers with named owners and target dates.</span>
+        </div>
+        <div class="ssc-item">
+          <strong>Bi-weekly backlog review</strong>
+          <span>A 30-min recurring sync to confirm active projects and reprioritise together.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- STOP -->
+    <div class="ssc-col ssc-stop">
+      <div class="ssc-header"><span class="emoji">🔴</span> Stop</div>
+      <div class="ssc-body">
+        <div class="ssc-item">
+          <strong>Starting work on unvalidated PRDs</strong>
+          <span>Beginning design or development before the PRD has formal business sign-off.</span>
+        </div>
+        <div class="ssc-item">
+          <strong>Keeping zombie tasks in the active backlog</strong>
+          <span>Tasks with 30+ days of no stakeholder activity should not remain in-progress.</span>
+        </div>
+        <div class="ssc-item">
+          <strong>Accepting tasks without a business owner</strong>
+          <span>Every request needs a single named accountable person before it enters the pipeline.</span>
+        </div>
+        <div class="ssc-item">
+          <strong>Absorbing scope changes silently</strong>
+          <span>When requirements change after PRD approval, we stop and re-negotiate rather than absorb.</span>
+        </div>
+        <div class="ssc-item">
+          <strong>Working around unresolved dependencies</strong>
+          <span>Instead of partial workarounds, we formally flag, document, and escalate blockers.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONTINUE -->
+    <div class="ssc-col ssc-cont">
+      <div class="ssc-header"><span class="emoji">🔵</span> Continue</div>
+      <div class="ssc-body">
+        <div class="ssc-item">
+          <strong>Transparent blocking communication</strong>
+          <span>When we are blocked, we document it clearly and visibly in Jira — no silent waiting.</span>
+        </div>
+        <div class="ssc-item">
+          <strong>Sprint ceremonies</strong>
+          <span>Keep the existing planning, review, and retrospective cadence — it gives the team structure.</span>
+        </div>
+        <div class="ssc-item">
+          <strong>Cross-functional alignment before delivery</strong>
+          <span>PM, design, and engineering align on scope and approach before development starts.</span>
+        </div>
+        <div class="ssc-item">
+          <strong>Documenting open questions in Jira</strong>
+          <span>Keeping questions visible on the task ensures nothing is lost in chat or email threads.</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="note-box">
+    <strong>Facilitator note — Start / Stop / Continue (25 min)</strong>
+    Walk through each column. For each item, ask: "Does this resonate? What would need to change to make this real?" Aim to end with 2–3 concrete commitments per column, not a wish list.
+  </div>
+</div>
+
+<!-- ═══════════════ SECTION 3: WORKING AGREEMENT ═══════════════ -->
+<div id="agreement" class="section">
+  <div class="section-title">Team Working Agreement — Proposals</div>
+  <div class="section-desc">These are proposed rules of engagement between the delivery team and the business. The goal is to agree on a short, specific, and enforceable set of commitments — not a long list that nobody follows. Amend and vote on each one.</div>
+
+  <div class="wa-grid">
+
+    <div class="wa-card">
+      <div class="wa-num">1</div>
+      <div>
+        <h3>One named business owner per project</h3>
+        <p>Every Jira request must have a single accountable person on the business side. That person is the decision-maker for questions and sign-offs. No owner = the request is not accepted.</p>
+      </div>
+    </div>
+
+    <div class="wa-card">
+      <div class="wa-num">2</div>
+      <div>
+        <h3>No sprint entry without PRD approval</h3>
+        <p>Design and development do not start until the business owner has given written sign-off on the PRD. A comment in Jira or a Teams message counts — verbal does not.</p>
+      </div>
+    </div>
+
+    <div class="wa-card">
+      <div class="wa-num">3</div>
+      <div>
+        <h3>3-day SLA for stakeholder responses</h3>
+        <p>The business commits to answering team questions within 3 business days. After that, the team flags the task as blocked and removes it from the active sprint.</p>
+      </div>
+    </div>
+
+    <div class="wa-card">
+      <div class="wa-num">4</div>
+      <div>
+        <h3>4-week inactivity = On Hold</h3>
+        <p>Any project with no stakeholder activity for 4 weeks moves to "On Hold" in Jira. The delivery team notifies the business owner before the change. On Hold can be reactivated with a new confirmation.</p>
+      </div>
+    </div>
+
+    <div class="wa-card">
+      <div class="wa-num">5</div>
+      <div>
+        <h3>Dependencies must be declared at kick-off</h3>
+        <p>When a new request is raised, all known external dependencies must be listed. If a dependency is discovered later, it is immediately documented with a named resolution owner and target date.</p>
+      </div>
+    </div>
+
+    <div class="wa-card">
+      <div class="wa-num">6</div>
+      <div>
+        <h3>Scope changes require a written re-scope</h3>
+        <p>Any change to requirements after PRD approval requires a brief written note (in Jira) explaining what changed and why. The team re-estimates before continuing. No silent absorptions.</p>
+      </div>
+    </div>
+
+    <div class="wa-card">
+      <div class="wa-num">7</div>
+      <div>
+        <h3>Bi-weekly backlog review together</h3>
+        <p>A 30-minute recurring sync between delivery team and business to confirm active projects, defer or archive stale ones, and flag upcoming dependencies. Attendance is required from the business side.</p>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="note-box">
+    <strong>Facilitator note — Team Working Agreement (15 min)</strong>
+    Do not try to agree on all seven points. Pick the 3–4 that feel most urgent and most actionable. For each, agree on: what it means in practice, how violations are handled, and who is responsible for upholding it. Write the agreed version in shared notes before the meeting ends.
+  </div>
+</div>
+
+<!-- ── JS ── -->
+<script>
+  const tabs = document.querySelectorAll('.nav-tab');
+  const sections = document.querySelectorAll('.section');
+
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      const target = tab.dataset.section;
+      tabs.forEach(t => t.classList.remove('active'));
+      sections.forEach(s => s.classList.remove('visible'));
+      tab.classList.add('active');
+      document.getElementById(target).classList.add('visible');
+    });
+  });
+</script>
+</body>
+</html>
